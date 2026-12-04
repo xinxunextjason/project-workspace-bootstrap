@@ -1,0 +1,11 @@
+{
+  "name": "项目名称",
+  "slug": "project-slug",
+  "github_owner": "github-account",
+  "railway_workspace": "",
+  "access": "private",
+  "roles": {"planner": "编排 Agent", "executor": "执行 Agent", "recorder": "记录 Agent"},
+  "planner_runtime": "codex",
+  "executor_runtime": "claude",
+  "hermes": {"endpoint": "", "model": ""}
+}

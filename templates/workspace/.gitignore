@@ -1,0 +1,9 @@
+__pycache__/
+.env
+.env.*
+.claude/settings.local.json
+AGENT_ROLE.md
+CLAUDE.md
+.agents/skills/ui-sdk/
+.claude/skills/ui-sdk/
+.ui-tools/

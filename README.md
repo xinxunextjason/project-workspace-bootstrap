@@ -1,46 +1,37 @@
-# 项目 Workspace 初始化
+# Agent 协作的产品工作流
 
-把本仓库地址交给有权限的 Agent，附一句话即可开始。
+用一个 GitHub Workspace 管理产品上下文，让记录、编排和执行三个角色沿着同一份产品版本工作。从一段会议纪要或一次需求变更，到正式 Spec、可操作的原型和可核对的交付，下一位接手的人或 Agent 可以从仓库继续。
 
-> 用这个仓库初始化「我的新项目」。询问缺少的项目名、GitHub 归属、部署空间和三岗名称。按 AGENTS.md 执行，交付项目工作区、Agent 入口、线上地址和逐项验收结果。
+## Workspace 里有什么
 
-## 项目输出
+Workspace 是团队维护正式产品资料的地方。资料按**阶段 → 产品 → 版本**组织，每个版本有产品 Spec、UI 交互 Spec、变更历史、Spec 变更池，以及可编辑的原型源码和快照。跨版本共用的业务事实集中放在事实池，保留来源。每张产品功能卡关联到相应的需求，并记录业务规则和验收条件。
 
-每个项目在所选目录内独立生成 workspace、planner、executor 和 recorder。Workspace 包含 Guide、Schema、产品与 UI Spec、业务事实池、变更池、历史、原型源码及预览。GitHub 云端部署采用私有项目仓库。看板和原型在 Railway 上分别绑定同一新项目的两个服务，各自提供固定 URL 和发布版本。
+正式内容通过 GitHub 分支和 PR 更新。看板给团队查看 Spec 和变更，原型预览给团队实际操作和验收。两个站点各有固定地址，发布时可以核对对应的 Git 提交。
 
-## 初始化
+## 日常怎么工作
 
-环境需要 macOS/Linux、Python 3.11+ 和 Git。云端另需已授权的 GitHub CLI、Railway CLI 5.x、可创建资源的 Railway workspace UUID，以及可将本次新建私库连接到 Railway 的 GitHub 授权。编排与执行 CLI 按岗位配置。
+| 角色 | 日常工作 | 交接产物 |
+| --- | --- | --- |
+| 记录 Agent | 整理会议、反馈和其他原始材料，保留出处，把疑点和待确认事项写清楚 | 待审草稿 |
+| 编排 Agent | 核对来源，定位对应产品版本和功能，明确改动范围、规则和验收条件 | 给执行 Agent 的任务 |
+| 执行 Agent | 在独立分支更新 Spec 或原型，验证关键交互并提交改动 | 工作分支或 PR，以及验收结果 |
+| 产品负责人 | 确认需求、业务规则和优先级，决定哪些改动进入正式版本 | 产品决策和审批记录 |
 
-1. 复制 project.example.json 到仓库外，填写参数。access 表示线上地址的访问范围，项目 GitHub 仓库始终私有。预检命令只显示即将使用的目标。
-2. 先生成本地工作区，或直接加 --cloud 同时建立远端。云端使用 private 访问范围时，在环境中配置至少 24 字符的 WORKSPACE_HTTP_TOKEN。私有站点用户名为 workspace，两站点均须认证。
-3. 对照 docs/acceptance.md 完成 UI 工具及 Hermes 验收。记录员可接入已有的、获准供新项目使用的独立 Hermes API；Hermes 服务部署及模型授权由其运营方提供。
+比如，客户提出「提交失败后要保留表单内容」。记录 Agent 整理原话和场景，编排 Agent 找到对应功能，明确哪些失败情形需要保留输入。执行 Agent 更新 UI 交互 Spec 和原型，在浏览器里实测后提交 PR。负责人确认并合入，团队从固定地址查看新版本。
 
-```sh
-python3 bootstrap/project.py plan /path/project.json --output /path/projects
-python3 bootstrap/project.py init /path/project.json --output /path/projects
-python3 bootstrap/project.py init /path/project.json --output /path/projects --cloud
-```
+## 新项目要配置什么
 
-以同一项目配置重跑，可使用本地 receipt.json 续接。保留回执用于绑定云资源。已占用的名称和陌生目录会阻止写入。发布未就绪时回执保留已创建的项目、服务和 URL。云模式的线上验证会查询两个服务的 /revision.json。失败时核对 Railway 构建、GitHub 源权限和对应 SHA，再运行相同命令。
+| 配置 | 用途 |
+| --- | --- |
+| 项目名称、标识、工作目录和 GitHub 归属 | 创建独立的 Workspace 和项目仓库 |
+| 三岗名称和运行环境 | 为编排和执行分配独立工作目录，选择 Codex 或 Claude Code。记录岗可接入项目获准使用的 Hermes API |
+| Railway 工作空间和访问方式 | 发布看板与交互原型，设置两站的访问范围 |
+| 执行层工具 | 项目自带 UI Design LLM Wiki。Claude Code 执行层可单独装配 Awesome DESIGN.md、UI SDK 和 Open Artifact |
 
-## Agent 交接
+GitHub、Railway 和 Hermes 的授权在各自入口配置。项目配置记录目标和使用方式，密钥通过环境变量提供。
 
-Hermes 使用经过授权的完整 HTTPS /v1/chat/completions 地址，环境变量 HERMES_API_KEY 保存其 API 凭据。用 record 生成工作区以外的本地送审草稿。编排核对来源和范围后，用 dispatch 核对指定草稿归属和执行目标，增加 --run 后启动所配置的执行 CLI。
+## 开始使用
 
-```sh
-python3 bootstrap/project.py record /path/project.json --output /path/projects --input /path/material.md
-python3 bootstrap/project.py dispatch /path/project.json --output /path/projects --draft /path/projects/project-slug/recorder/drafts/id.json
-```
+把仓库链接发给有权限的 Agent，再告诉它「用这套工作流初始化我的新项目，缺少的参数向我确认」。具体步骤见[初始化 README](docs/initialization/README.md)，跑完后对照[验收清单](docs/acceptance.md)。
 
-Claude Code 执行层提供独立 UI 工具装配。需要 Node.js 22.18+、npm、Claude Code，以及官方 Open Artifact Release 的 open-artifact-plugins.zip 和经过核对的 SHA-256。
-
-```sh
-python3 bootstrap/project.py tools /path/project.json --output /path/projects --artifact-zip /path/open-artifact-plugins.zip --artifact-sha256 RELEASE_SHA256
-```
-
-工具安装记录实际的 Awesome DESIGN.md 提交、UI SDK 版本及 Open Artifact 文件哈希。打开执行会话时使用项目 .ui-tools/claude-profile 作为 CLAUDE_CONFIG_DIR，按需完成该配置的认证。项目的 UI Design LLM Wiki 位于 docs/ui-wiki.md。
-
-## 下一阶段
-
-产品侧验收、移除测试资源后，提醒项目负责人单独规划飞书需求、Bug 和 OKR 管理。
+本地初始化和模拟项目已验证。真实 Railway 部署、Hermes 交接和 Claude Code UI 工具验收，需在配置好授权的项目环境中实际跑通。飞书的需求、Bug 和 OKR 管理见[路线图](docs/roadmap.md)。
